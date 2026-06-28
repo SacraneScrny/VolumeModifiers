@@ -8,17 +8,7 @@ using VolumeModifiers.VolumeVariables;
 
 namespace VolumeModifiers
 {
-    /// <summary>
-    /// Registers <see cref="StageArithmetic{T}"/> Add/Multiply operations for every
-    /// <c>*Var</c> struct in <see cref="VolumeVariables"/>.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="ModifiableVariable.Modifiable{T,TStage}"/> falls back to compiling <c>+</c>/<c>*</c>
-    /// via Expression Trees for types that don't have one of those CLR operators defined, but our
-    /// <c>*Var</c> structs are plain data (no operators), so that fallback would fail and silently
-    /// drop the stage. Each struct already knows how to combine itself (its <c>Add</c>/<c>Multiply</c>
-    /// methods), so this just forwards to those.
-    /// </remarks>
+    /// <summary>Registers Add/Multiply arithmetic for every <c>*Var</c> struct so <see cref="VolumeEffectChannel{TVar,TComponent}"/> can use them in a <c>Modifiable</c> stage.</summary>
     public static class VolumeArithmeticBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

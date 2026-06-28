@@ -1,8 +1,6 @@
 namespace VolumeModifiers
 {
-    /// <summary>
-    /// Shape of the transition curve used when a temporary Volume offset fades in or out.
-    /// </summary>
+    /// <summary>Shape of the transition curve used when a temporary Volume offset fades in or out.</summary>
     public enum FadeType
     {
         /// <summary>Applies/removes instantly, with no interpolation.</summary>

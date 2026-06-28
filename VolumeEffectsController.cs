@@ -10,34 +10,14 @@ namespace VolumeModifiers
 {
     /// <summary>
     /// Drives every built-in URP post-processing override on the attached <see cref="Volume"/>
-    /// through a <see cref="VolumeEffectChannel{TVar,TComponent}"/> per effect.
+    /// through a <see cref="VolumeEffectChannel{TVar,TComponent}"/> per effect. Effects whose
+    /// override isn't present in the profile have a <c>null</c> channel; <c>PushXxx</c> methods
+    /// no-op safely in that case, so it's always safe to call them.
     /// </summary>
-    /// <remarks>
-    /// For each override present in the Volume's profile this exposes:
-    /// <list type="bullet">
-    /// <item>a public channel property (e.g. <see cref="WhiteBalance"/>) whose
-    /// <c>Offset</c> is a regular additive <c>SimpleModifiable&lt;T&gt;</c> — use
-    /// <c>controller.WhiteBalance.Offset.Add(() => myOffset)</c> for persistent,
-    /// hand-managed modifiers;</item>
-    /// <item>a <c>PushXxx(...)</c> method for one-shot temporary effects (e.g. a kick on every
-    /// gunshot) that fades in/out and removes itself automatically — see <see cref="PushWhiteBalance"/>.</item>
-    /// </list>
-    /// Effects whose override isn't present in the profile have a <c>null</c> channel; every
-    /// public API on this component no-ops safely when the channel is missing, so it's always
-    /// safe to call <c>PushXxx</c> even if you're not sure the override was added to the profile.
-    /// Add the relevant override to the Volume Profile in the inspector to enable each effect —
-    /// this component does not add overrides to the profile for you.
-    /// </remarks>
     [RequireComponent(typeof(Volume))]
     [AddComponentMenu("Rendering/Volume Effects Controller")]
     public sealed class VolumeEffectsController : MonoBehaviour
     {
-        // NB: channel property names intentionally match the URP override class names
-        // (WhiteBalance, Bloom, Vignette, ...) for a discoverable API. To avoid those names
-        // shadowing the URP types themselves everywhere in this file, every reference to the
-        // actual override type below is fully qualified
-        // (UnityEngine.Rendering.Universal.WhiteBalance, etc).
-
         Volume _volume;
 
         public VolumeEffectChannel<WhiteBalanceVar, UnityEngine.Rendering.Universal.WhiteBalance> WhiteBalance { get; private set; }
@@ -117,15 +97,7 @@ namespace VolumeModifiers
                 _appliers[i]();
         }
 
-        // ----------------------------------------------------------------
-        // PushXxx convenience API — fire a temporary offset from anywhere,
-        // e.g. on every gunshot, without holding a reference to the channel.
-        // ----------------------------------------------------------------
-
-        /// <summary>
-        /// Pushes a temporary White Balance offset (e.g. a warm kick on every muzzle flash).
-        /// No-ops if the White Balance override isn't on this Volume's profile.
-        /// </summary>
+        /// <summary>Pushes a temporary White Balance offset. No-ops if the override isn't present.</summary>
         public void PushWhiteBalance(WhiteBalanceVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => WhiteBalance?.Push(offset, duration, fadeOutType, fadeInType);
 
@@ -133,15 +105,15 @@ namespace VolumeModifiers
         public void PushColorAdjustments(ColorAdjustmentsVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => ColorAdjustments?.Push(offset, duration, fadeOutType, fadeInType);
 
-        /// <summary>Pushes a temporary Bloom offset (e.g. a flash-bang style kick). No-ops if the override isn't present.</summary>
+        /// <summary>Pushes a temporary Bloom offset. No-ops if the override isn't present.</summary>
         public void PushBloom(BloomVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => Bloom?.Push(offset, duration, fadeOutType, fadeInType);
 
-        /// <summary>Pushes a temporary Vignette offset (e.g. a hit-reaction darkening). No-ops if the override isn't present.</summary>
+        /// <summary>Pushes a temporary Vignette offset. No-ops if the override isn't present.</summary>
         public void PushVignette(VignetteVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => Vignette?.Push(offset, duration, fadeOutType, fadeInType);
 
-        /// <summary>Pushes a temporary Chromatic Aberration offset (e.g. on every gunshot). No-ops if the override isn't present.</summary>
+        /// <summary>Pushes a temporary Chromatic Aberration offset. No-ops if the override isn't present.</summary>
         public void PushChromaticAberration(ChromaticAberrationVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => ChromaticAberration?.Push(offset, duration, fadeOutType, fadeInType);
 
@@ -149,7 +121,7 @@ namespace VolumeModifiers
         public void PushDepthOfField(DepthOfFieldVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => DepthOfField?.Push(offset, duration, fadeOutType, fadeInType);
 
-        /// <summary>Pushes a temporary Lens Distortion offset (e.g. an explosion shockwave). No-ops if the override isn't present.</summary>
+        /// <summary>Pushes a temporary Lens Distortion offset. No-ops if the override isn't present.</summary>
         public void PushLensDistortion(LensDistortionVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => LensDistortion?.Push(offset, duration, fadeOutType, fadeInType);
 
@@ -181,7 +153,7 @@ namespace VolumeModifiers
         public void PushLiftGammaGain(LiftGammaGainVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => LiftGammaGain?.Push(offset, duration, fadeOutType, fadeInType);
 
-        /// <summary>Pushes a temporary Tonemapping mode override (instant — Tonemapping has no numeric fields to fade). No-ops if the override isn't present.</summary>
+        /// <summary>Pushes a temporary Tonemapping mode override. No-ops if the override isn't present.</summary>
         public void PushTonemapping(TonemappingVar offset, float duration, FadeType fadeOutType = FadeType.None, FadeType fadeInType = FadeType.None)
             => Tonemapping?.Push(offset, duration, fadeOutType, fadeInType);
     }
