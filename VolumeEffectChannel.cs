@@ -158,8 +158,8 @@ namespace VolumeModifiers
                 if (_fadeOutDuration <= 0f)
                     return 0f;
 
-                var t = Mathf.Clamp01(afterHold / _fadeOutDuration);
-                return 1f - Fade.Evaluate(_fadeOutType, t);
+                var t2 = Mathf.Clamp01(afterHold / _fadeOutDuration);
+                return 1f - Fade.Evaluate(_fadeOutType, t2);
             }
         }
     }

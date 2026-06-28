@@ -13,7 +13,6 @@ namespace VolumeModifiers.VolumeVariables
         public Vector2 center;
         public float intensity;
         public float smoothness;
-        public float roundness;
 
         public VignetteVar(Vignette c)
         {
@@ -21,7 +20,6 @@ namespace VolumeModifiers.VolumeVariables
             center = c.center.value;
             intensity = c.intensity.value;
             smoothness = c.smoothness.value;
-            roundness = c.roundness.value;
         }
 
         public VignetteVar Add(VignetteVar v) => new()
@@ -30,7 +28,6 @@ namespace VolumeModifiers.VolumeVariables
             center = center + v.center,
             intensity = intensity + v.intensity,
             smoothness = smoothness + v.smoothness,
-            roundness = roundness + v.roundness,
         };
 
         public VignetteVar Multiply(VignetteVar v) => new()
@@ -39,7 +36,6 @@ namespace VolumeModifiers.VolumeVariables
             center = Vector2.Scale(center, v.center),
             intensity = intensity * v.intensity,
             smoothness = smoothness * v.smoothness,
-            roundness = roundness * v.roundness,
         };
 
         public VignetteVar Scale(float t) => new()
@@ -48,7 +44,6 @@ namespace VolumeModifiers.VolumeVariables
             center = center * t,
             intensity = intensity * t,
             smoothness = smoothness * t,
-            roundness = roundness * t,
         };
 
         public void Apply(Vignette c)
@@ -57,7 +52,6 @@ namespace VolumeModifiers.VolumeVariables
             c.center.value = center;
             c.intensity.value = intensity;
             c.smoothness.value = smoothness;
-            c.roundness.value = roundness;
         }
     }
 }
